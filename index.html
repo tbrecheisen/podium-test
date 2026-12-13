@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#14110f" />
+    <title>Podium: beat reader</title>
+    <script type="module" crossorigin src="./assets/index-C4PQJUrw.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-NLITuQEp.css">
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>Podium</h1>
+        <span>Beat reader test bench</span>
+      </div>
+      <div class="piece">
+        <strong id="piece-title"></strong>
+        <span id="piece-detail"></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage" id="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+
+        <div class="read-badge" id="read-badge" hidden>Not reading you</div>
+        <div class="status" id="status" hidden>
+          <div class="status-main" id="status-main"></div>
+          <div class="status-sub" id="status-sub"></div>
+        </div>
+
+        <div class="gate" id="gate">
+          <h2 id="gate-title">Conduct the chorale</h2>
+          <label class="gate-piece">
+            Piece
+            <select id="piece">
+              <option value="bach-074">Bach chorale, O Haupt voll Blut und Wunden (piano)</option>
+              <option value="promenade">Mussorgsky, Promenade: 5/4 and 6/4 (strings)</option>
+              <option value="in-stiller-nacht">Brahms, In stiller Nacht: slow, take your time (choir)</option>
+            </select>
+          </label>
+          <ol>
+            <li>Stand so the camera sees your head, shoulders and both hands.</li>
+            <li>Press R (or Start reading me) when you are ready; until then nothing you do is read, so talk freely. Then hold your hand still for a moment, wherever it is comfortable: that is the ready position.</li>
+            <li>Give one preparatory beat. The group comes in where your prep says the beat will land, at the tempo it showed.</li>
+            <li>Beat however you like. Stop your hand on a beat and the group holds; cut off with either hand to end the note.</li>
+          </ol>
+          <div class="gate-buttons">
+            <button class="primary" id="start-camera">Start camera</button>
+            <button id="start-sim">Watch a simulated conductor</button>
+            <label class="file">
+              Replay a saved take
+              <input type="file" id="replay-file" accept="application/json,.json" />
+            </label>
+          </div>
+          <p class="gate-note" id="gate-note"></p>
+        </div>
+      </section>
+
+      <section class="score" id="score-panel">
+        <div class="score-sheet" id="score-sheet"></div>
+      </section>
+
+      <aside class="panel">
+        <div class="nums">
+          <div class="num">
+            <span class="label">Group tempo</span>
+            <span class="value" id="group-tempo">--</span>
+          </div>
+          <div class="num">
+            <span class="label">Your tempo</span>
+            <span class="value you" id="your-tempo">--</span>
+          </div>
+          <div class="num wide">
+            <span class="label">Place</span>
+            <span class="value small" id="place">--</span>
+          </div>
+        </div>
+
+        <div class="meter details">
+          <div class="meter-head">
+            <span>Group on the last beat</span>
+            <span id="offset-text">--</span>
+          </div>
+          <div class="needle-track">
+            <span class="tick-label left">late</span>
+            <span class="tick-label right">early</span>
+            <div class="needle" id="offset-needle"></div>
+          </div>
+        </div>
+
+        <div class="meter details">
+          <div class="meter-head">
+            <span>Beat point as read</span>
+            <span id="clarity-text">--</span>
+          </div>
+          <div class="bar"><div class="fill you" id="clarity-bar"></div></div>
+        </div>
+
+        <div class="meter">
+          <div class="meter-head">
+            <span>Group is taking its time from</span>
+            <span id="trust-text">--</span>
+          </div>
+          <div class="bar"><div class="fill group" id="trust-bar"></div></div>
+        </div>
+
+        <div class="counts details">
+          <div><b id="count-read">0</b><span>beats read</span></div>
+          <div><b id="count-missed">0</b><span>lost by the group</span></div>
+          <div><b id="count-extra">0</b><span>strokes it skipped</span></div>
+        </div>
+
+        <ul class="log" id="log"></ul>
+
+        <div class="tracking" id="tracking">Camera not started.</div>
+        <div class="credits"><span id="sound-credit">Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0).</span> Body tracking: Google MediaPipe (Apache 2.0). <span id="score-credit">Chorale notes: DCMLab Bach chorales (CC0).</span> Score drawing: OpenSheetMusicDisplay (BSD-3-Clause). The camera picture stays on this device.</div>
+      </aside>
+    </main>
+
+    <div class="check-panel" id="check-panel" hidden>
+      <div class="check-box">
+        <h2>Sound check</h2>
+        <p id="check-text">You will hear 12 clicks. Tap the space bar (or the screen) exactly with each click, as you hear it. This measures how late your speakers play, so the group can play that much earlier.</p>
+        <div class="check-dots" id="check-dots"></div>
+        <div class="check-buttons">
+          <button id="check-go" class="reading">Start the clicks</button>
+          <button id="check-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="strip">
+      <div class="strip-labels"><span class="you">Your beats</span><span class="group">Group</span></div>
+      <canvas id="timeline"></canvas>
+    </section>
+
+    <footer class="controls">
+      <div class="row">
+        <button id="reading" class="reading" hidden aria-pressed="false" title="Keyboard: R">Start reading me (R)</button>
+        <label class="check" id="pause-after-label" hidden><input type="checkbox" id="pause-after" checked /> Stop reading after each take</label>
+        <button id="stop">Stop</button>
+        <button id="mute" class="mute" aria-pressed="false" title="Keyboard: M">Mute (M)</button>
+        <button id="soundcheck">Sound check</button>
+        <button id="top">From the top</button>
+        <label>
+          Start at
+          <select id="start-bar"></select>
+        </label>
+        <label>
+          Beating hand
+          <select id="side">
+            <option value="right">Right</option>
+            <option value="left">Left</option>
+          </select>
+        </label>
+        <label class="slider">
+          Sound after your beat <output id="lag-out"></output>
+          <input type="range" id="lag" min="-150" max="350" step="10" />
+        </label>
+        <label>
+          Score
+          <select id="score-layout">
+            <option value="condensed">Condensed</option>
+            <option value="full">Full</option>
+            <option value="off">Hidden</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="score-marker" checked /> You are here</label>
+        <button id="save">Save this take</button>
+        <button id="more-toggle" aria-expanded="false">Tuning</button>
+        <button id="source-change">Change source</button>
+      </div>
+      <div class="row more" id="more" hidden>
+        <label class="slider">
+          How closely the group follows your place <output id="phase-out"></output>
+          <input type="range" id="phase" min="0.1" max="1" step="0.05" />
+        </label>
+        <label class="slider">
+          How quickly it takes your tempo <output id="period-out"></output>
+          <input type="range" id="period" min="0.1" max="1" step="0.05" />
+        </label>
+        <label class="slider">
+          Wait for a hand that is still up <output id="wait-out"></output>
+          <input type="range" id="wait" min="0" max="0.6" step="0.05" />
+        </label>
+        <label class="slider">
+          Smallest beat it will read <output id="drop-out"></output>
+          <input type="range" id="drop" min="0.02" max="0.2" step="0.01" />
+        </label>
+        <label class="slider">
+          Raised means at least <output id="ready-height-out"></output>
+          <input type="range" id="ready-height" min="-1.2" max="0.4" step="0.05" />
+        </label>
+        <label class="check"><input type="checkbox" id="ready-both" /> Ready needs both hands raised</label>
+        <label class="check"><input type="checkbox" id="show-details" /> Show the group's timing (for tuning)</label>
+        <label class="check"><input type="checkbox" id="lateral" /> Read sideways beats</label>
+        <label class="check"><input type="checkbox" id="forecast" /> Forecast from the rebound</label>
+        <label>
+          Tracking model
+          <select id="model">
+            <option value="lite">Lite (faster)</option>
+            <option value="full">Full (steadier)</option>
+          </select>
+        </label>
+      </div>
+    </footer>
+
+  </body>
+</html>
